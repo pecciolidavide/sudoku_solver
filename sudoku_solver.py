@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
 
-# SudokuNumero10 = Sudoku("4.8..2..7.5.6.3.48..9847....75921463291364875346785192514236789.8...9.349..4.8...")
-
 class Sudoku(object):
     sudoku_matrix = [[0,0,0,0,0,0,0,0,0], # elementi del mio sudoku
                      [0,0,0,0,0,0,0,0,0],
@@ -69,6 +67,8 @@ class Sudoku(object):
         riga, colonna = index
         self.sudoku_matrix[int(riga) - 1][int(colonna) - 1] = value
         self.sudoku_preemptive[int(riga) - 1][int(colonna) - 1] = value
+        self.check_preemptive()
+
     def __getitem__ (self, index): # riga e colonna da 1 a 9
         riga, colonna = index
         return self.sudoku_matrix[int(riga) - 1][int(colonna) - 1]
@@ -157,7 +157,7 @@ class Sudoku(object):
             for j in range(1,10):
                 self.cell_solved(i,j)
 
-    # ALGORITMO 1
+    # ALGORITMO 1 # TODO non funziona
     def cell_single(self, riga, colonna): # righe e colonne vanno da 1 a 9
         # ROW
         if self.cell_isSolved(riga,colonna) == False:
@@ -271,7 +271,6 @@ class Sudoku(object):
         self.naked_pairs_rows()
         self.naked_pairs_column()
         self.naked_pairs_box()
-        self.check_preemptive()
         self.global_solved()
         self.global_single()
 
@@ -296,22 +295,22 @@ def same_block(r1, c1, r2, c2): # righe e colonne da 1 a 9
 def same_block_different(r1, c1, r2, c2):
     return same_block(r1, c1, r2, c2) and (r1 != r2 or c1 != c2)
 
-# A = Sudoku(".259.4...76...5.4.1.9.6.3..2..14..65..43762..68..29..3..6.9.5.7.3.6...24...7.369.")
-# A.print()
-# A.global_solved()
-# A.print()
-# A.global_single()
-# A.print()
-# A.check_preemptive()
-# A.global_solved()
-# A.print()
 
-B = Sudoku(".8..2.56...4..63....53..9.......9.2.6...8...7.3.7.......1..46....85..7...67.3..8.")
-B.print()
-for tentativo in range(10):
-    B.global_solved()
-    B.print()
-    B.global_single()
-    B.print()
-    B.global_nakedpairs()
-    B.print()
+A = Sudoku("150082000300070010000000753000527609000000500040063807400008000703040100008600300")
+A.print()
+while not A.isSolved():
+    A.global_solved()
+    A.global_single()
+    A.global_nakedpairs()
+A.print()
+
+# SOME SUDOKU
+#
+## TO SOLVE
+#
+# B = Sudoku("090000703040690010030001090000070531600040800000130000000500060009060105000809004")
+#
+#
+## SOLVED
+##
+## A = Sudoku("150082000300070010000000753000527609000000500040063807400008000703040100008600300")
