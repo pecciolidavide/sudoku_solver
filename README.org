@@ -1,61 +1,29 @@
 #+TITLE: Python Sudoku Solver
-#+DESCRIPTION: A deterministic Sudoku solver utilizing constraint propagation.
+#+DESCRIPTION: A Sudoku solver using constraint propagation and recursive backtracking.
 #+LANGUAGE: en
 
 * Overview
-
-This repository contains a Python implementation of a Sudoku solver. Rather than relying on brute-force guessing or backtracking algorithms, this solver attempts to resolve puzzles deterministically using constraint propagation and preemptive sets.
-
-The project models the 9x9 grid as an object-oriented =Sudoku= class, allowing for matrix manipulation, state evaluation, and iterative logical simplification.
-
-* Current State
-
-The project is currently in a *prototype* (alpha) stage. It successfully parses string-based puzzle inputs and implements the foundational logical rule required for solving: Naked Singles (identifying cells where only one valid candidate remains).
-
-Currently, the solver is capable of completing easy to medium difficulty puzzles where the Naked Single rule is sufficient to reach the solution state (a total grid sum of 405).
+This repository contains an object-oriented Python Sudoku solver. It resolves puzzles by prioritizing deterministic constraint propagation (Naked Singles and Naked Pairs) and seamlessly falling back to a recursive backtracking algorithm for more complex grids.
 
 * Features
-
-- Object-Oriented Grid Mapping :: Encapsulates the 81-character string into a manipulable 9x9 matrix.
-- Bracket Notation Assignment :: Overrides =__setitem__= and =__getitem__= for intuitive matrix access (e.g., =self[riga, colonna]=).
-- Preemptive Set Generation :: The =get_preemptive= method calculates the remaining valid candidates for any given cell by calculating the set difference against its row, column, and 3x3 local subgrid.
-- Iterative Simplification :: The =first_simplify= method continuously sweeps the board, locking in values when the preemptive set length is reduced to exactly 1.
+- Preemptive Sets :: Dynamically calculates remaining valid candidates for each cell based on its row, column, and 3x3 subgrid.
+- Deterministic Logic :: Solves standard puzzles efficiently using:
+  - Naked Singles
+  - Naked Pairs sweeps.
+- Recursive Backtracking :: Employs a deep-copy brute-force mechanism (=last_algorithm=) to guarantee a solution for mathematically ambiguous or "evil" tier puzzles.
+- CLI Interface :: Accepts 81-character string inputs directly via terminal prompt.
 
 * Usage
+Run the script from the terminal. When prompted, enter the puzzle as an 81-character string (reading left-to-right, top-to-bottom). Use =0= or =.= to represent empty cells.
 
-Instantiate the =Sudoku= class by passing an 81-character string representing the puzzle reading left-to-right, top-to-bottom. Use =.= or =0= for empty cells.
-
-#+BEGIN_SRC python
-from sudoku import Sudoku
-
-# Initialize the puzzle
-board_string = ".259.4...76...5.4.1.9.6.3..2..14..65..43762..68..29..3..6.9.5.7.3.6...24...7.369."
-puzzle = Sudoku(board_string)
-
-# Display initial state
-puzzle.print()
-
-# Solve iteratively
-tentativo = 0
-while not puzzle.isSolved():
-    for i in range(1, 10):
-        for j in range(1, 10):
-            puzzle.first_simplify(i, j)
-    tentativo += 1
-
-# Display solved state
-puzzle.print()
-print(f"Solved in {tentativo} sweeps.")
+#+BEGIN_SRC bash
+python3 sudoku_solver_2.py
 #+END_SRC
 
-* Roadmap & Known Issues
+* Some sudoku to try
 
-** Algorithm Expansion
-- [ ] Implement "Hidden Singles" (Only Choice) logic to solve medium-hard puzzles.
-- [ ] Implement advanced pattern recognition (Naked Pairs, Pointing Pairs, X-Wings) for "evil" tier puzzles.
-- [ ] Add a fallback backtracking mechanism for mathematically ambiguous grids.
+005810603090000002000003000500000080008670100000400000007004000200730006000005300
 
-** Codebase Refactoring
-- [ ] *Index Normalization:* Unify the grid coordinate system. Currently, the main loop uses 0-indexed ranges (=range(0, 9)=), but the =__getitem__= and mathematical subgrid logic expect 1-indexed coordinates, which causes negative index lookups (e.g., =self[0, 0]= maps to =sudoku_matrix[-1][-1]=).
-- [ ] *Instance Attributes:* Move the =sudoku_matrix= initialization inside the =__init__= constructor to prevent matrix data from being shared across multiple =Sudoku= instances as a class attribute.
-- [ ] *Optimization:* Cache empty cells to prevent sweeping already-solved coordinates on subsequent passes.
+000380000700006000010470090060730005304001020000040700001094002800003500609000030
+
+000102000060000070008000900400000003050007000200080001009000805070000060000304000

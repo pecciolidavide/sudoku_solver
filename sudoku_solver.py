@@ -1,29 +1,31 @@
 #!/usr/bin/env python3
 
-class Sudoku(object):
-    sudoku_matrix = [[0,0,0,0,0,0,0,0,0], # elementi del mio sudoku
-                     [0,0,0,0,0,0,0,0,0],
-                     [0,0,0,0,0,0,0,0,0],
-                     [0,0,0,0,0,0,0,0,0],
-                     [0,0,0,0,0,0,0,0,0],
-                     [0,0,0,0,0,0,0,0,0],
-                     [0,0,0,0,0,0,0,0,0],
-                     [0,0,0,0,0,0,0,0,0],
-                     [0,0,0,0,0,0,0,0,0]]
-    sudoku_preemptive = [[{0},{0},{0},{0},{0},{0},{0},{0},{0}],
-                         [{0},{0},{0},{0},{0},{0},{0},{0},{0}],
-                         [{0},{0},{0},{0},{0},{0},{0},{0},{0}],
-                         [{0},{0},{0},{0},{0},{0},{0},{0},{0}],
-                         [{0},{0},{0},{0},{0},{0},{0},{0},{0}],
-                         [{0},{0},{0},{0},{0},{0},{0},{0},{0}],
-                         [{0},{0},{0},{0},{0},{0},{0},{0},{0}],
-                         [{0},{0},{0},{0},{0},{0},{0},{0},{0}],
-                         [{0},{0},{0},{0},{0},{0},{0},{0},{0}]]
+import copy                     # To preserve an instance of "self" within the method "last_algorithm"
+import sys                      # input-output
 
+class Sudoku(object):
     # costruttore del sudoku. prende in
     # input una stringa di 81 caratteri (concatenazione delle rige)
     # dove gli spazi vuoti sono "." oppure "0"
     def __init__(self, stringa):
+        self.sudoku_matrix = [[0,0,0,0,0,0,0,0,0], # elementi del mio sudoku
+                         [0,0,0,0,0,0,0,0,0],
+                         [0,0,0,0,0,0,0,0,0],
+                         [0,0,0,0,0,0,0,0,0],
+                         [0,0,0,0,0,0,0,0,0],
+                         [0,0,0,0,0,0,0,0,0],
+                         [0,0,0,0,0,0,0,0,0],
+                         [0,0,0,0,0,0,0,0,0],
+                         [0,0,0,0,0,0,0,0,0]]
+        self.sudoku_preemptive = [[{0},{0},{0},{0},{0},{0},{0},{0},{0}],
+                             [{0},{0},{0},{0},{0},{0},{0},{0},{0}],
+                             [{0},{0},{0},{0},{0},{0},{0},{0},{0}],
+                             [{0},{0},{0},{0},{0},{0},{0},{0},{0}],
+                             [{0},{0},{0},{0},{0},{0},{0},{0},{0}],
+                             [{0},{0},{0},{0},{0},{0},{0},{0},{0}],
+                             [{0},{0},{0},{0},{0},{0},{0},{0},{0}],
+                             [{0},{0},{0},{0},{0},{0},{0},{0},{0}],
+                             [{0},{0},{0},{0},{0},{0},{0},{0},{0}]]
         riga = 0
         colonna = 0
         for i in range(81):
@@ -274,6 +276,51 @@ class Sudoku(object):
         self.global_solved()
         self.global_single()
 
+    # REDUCING WHOLE SUDOKU (all the algorithms but the last)
+    def reduce(self):
+        while True:
+            C = self
+            self.global_solved()
+            self.global_single()
+            self.global_nakedpairs()
+            # TODO aggiungere tutti i vari algoritmi
+            if C == self:
+                break
+
+    def last_algorithm(self):
+        # Attempt standard logical reduction first
+        self.reduce()
+
+        # Base case: if the board is solved, stop and return True
+        if self.isSolved():
+            return True
+
+        for riga in range(1, 10):
+            for colonna in range(1, 10):
+                # Find the first unsolved cell
+                if not self.cell_isSolved(riga, colonna):
+
+                    # Test each valid candidate for this cell
+                    for numero in self.sudoku_preemptive[riga-1][colonna-1]:
+                        # 1. Create a fully independent copy of the current Sudoku state
+                        Sudoku_Temp = copy.deepcopy(self)
+
+                        # 2. Apply the guessed number to the copy
+                        Sudoku_Temp[riga, colonna] = numero
+
+                        # 3. Recursively attempt to solve the rest of the board using the copy
+                        if Sudoku_Temp.last_algorithm():
+                            # 4. If successful, overwrite the original board's state with the solved copy's state
+                            self.sudoku_matrix = Sudoku_Temp.sudoku_matrix
+                            self.sudoku_preemptive = Sudoku_Temp.sudoku_preemptive
+                            return True
+
+                    # If all candidates for this cell fail, the puzzle is unsolvable from this state.
+                    # Return False to backtrack to the previous guess.
+                    return False
+
+        return self.isSolved()
+
 def same_row(riga1, colonna1, riga2, colonna2):
     if riga1 == riga2:
         return True
@@ -296,21 +343,40 @@ def same_block_different(r1, c1, r2, c2):
     return same_block(r1, c1, r2, c2) and (r1 != r2 or c1 != c2)
 
 
-A = Sudoku("150082000300070010000000753000527609000000500040063807400008000703040100008600300")
-A.print()
-while not A.isSolved():
-    A.global_solved()
-    A.global_single()
-    A.global_nakedpairs()
-A.print()
+print("--- Sudoku Solver ---")
+print("Enter the Sudoku as an 81-character string (read row by row).")
+print("Use '0' or '.' for empty cells.")
+
+sudoku_string = input("\nEnter Sudoku string: ").strip()
+
+board = Sudoku(sudoku_string)
+print("This is the sudoku you entered")
+board.print()
+
+board.reduce()
+if board.isSolved():
+    print("Sudoku solved by logical methods.")
+    board.print()
+    sys.exit(0)
+board.last_algorithm()
+if board.isSolved():
+    print("Sudoku solved by brute-force.")
+    board.print()
+    sys.exit(0)
+else:
+    print("Sudoku not solved. Are you sure the input was right?")
+    board.print()
+    sys.exit(0)
+
 
 # SOME SUDOKU
 #
 ## TO SOLVE
 #
+# A = Sudoku("500009080000600097409020010000067953790000168650900724920030001800196030310200009")
 # B = Sudoku("090000703040690010030001090000070531600040800000130000000500060009060105000809004")
 #
 #
 ## SOLVED
-##
-## A = Sudoku("150082000300070010000000753000527609000000500040063807400008000703040100008600300")
+#
+# A = Sudoku("150082000300070010000000753000527609000000500040063807400008000703040100008600300")
