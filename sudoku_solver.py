@@ -159,7 +159,7 @@ class Sudoku(object):
             for j in range(1,10):
                 self.cell_solved(i,j)
 
-    # ALGORITMO 1 # TODO non funziona
+    # ALGORITMO 1
     def cell_single(self, riga, colonna): # righe e colonne vanno da 1 a 9
         # ROW
         if self.cell_isSolved(riga,colonna) == False:
