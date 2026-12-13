@@ -31,7 +31,8 @@ echo "50000908000060009740902001000006795379000016865090072492003000180019603031
 The output states how the puzzle was solved: "solved by logical methods" or "solved by brute-force".
 
 * Known limitations
-- The "hidden single" strategy (=cell_single=, =global_single=) is still marked as a TODO in the code and is not reliable yet.
+- The "hidden single" strategy (=cell_single=, =global_single=) is part of the solving loop but has no tests of its own.
+- Other logical strategies are still to be added (a TODO in =solve=); until then, hard puzzles are finished by brute force.
 - The solver runs as a script: importing =sudoku_solver.py= from another module triggers the interactive prompt.
 - Input validation is minimal: the string must contain exactly 81 characters made of digits and =.=.
 
